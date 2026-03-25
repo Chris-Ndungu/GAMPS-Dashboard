@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMPS Intelligence — Media Reach Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ── Brand tokens (constant) ── */
+:root {
+  --kasi-teal:    #1D9E75;
+  --kasi-teal-dk: #0F6E56;
+  --kasi-teal-md: #5DCAA5;
+  --kasi-teal-lt: #E1F5EE;
+  --kasi-navy:    #0A1628;
+  --kasi-blue:    #185FA5;
+  --kasi-blue-lt: #D6E8F7;
+  --kasi-amber:   #BA7517;
+  --kasi-amber-lt:#FAEEDA;
+  --kasi-purple:  #534AB7;
+  --kasi-purple-lt:#EEEDFE;
+  --kasi-red:     #D85A30;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+
+  /* shorthand aliases used in components */
+  --teal:        var(--kasi-teal);
+  --teal-dk:     var(--kasi-teal-dk);
+  --teal-mid:    var(--kasi-teal-md);
+  --teal-lt:     var(--kasi-teal-lt);
+  --blue:        var(--kasi-blue);
+  --amber:       var(--kasi-amber);
+  --purple:      var(--kasi-purple);
+  --red:         var(--kasi-red);
+}
+
+/* ── Dark theme (default) ── */
+:root, [data-theme="dark"] {
+  --bg:          #0A1628;
+  --bg2:         #111f38;
+  --bg3:         #162240;
+  --surface:     #111f38;
+  --surface2:    #162240;
+  --fg:          #FFFFFF;
+  --fg2:         rgba(255,255,255,.7);
+  --fg3:         #94A3B8;
+  --border:      rgba(255,255,255,.08);
+  --border2:     rgba(255,255,255,.15);
+  --row-stripe:  rgba(255,255,255,.025);
+  --row-hover:   rgba(255,255,255,.04);
+  --pill-bg:     rgba(255,255,255,.07);
+  --icon-bg:     rgba(255,255,255,.07);
+  --icon-bg-h:   rgba(255,255,255,.13);
+  --input-bg:    #111f38;
+  --input-bd:    rgba(255,255,255,.12);
+  --api-bg:      #162240;
+  --mini-bg:     rgba(255,255,255,.045);
+  --seg-tag-bg:  transparent;
+  --seg-tag-bd:  rgba(255,255,255,.11);
+  --seg-tag-fg:  #94A3B8;
+  --track-bg:    rgba(255,255,255,.08);
+  --sov-bg:      rgba(255,255,255,.05);
+  --ai-bg:       linear-gradient(135deg,rgba(29,158,117,.11),rgba(83,74,183,.08));
+  --ai-bd:       rgba(29,158,117,.24);
+  --wave-bg:     rgba(29,158,117,.12);
+  --wave-bd:     rgba(29,158,117,.3);
+  --nav-active:  rgba(29,158,117,.09);
+  --nav-hover:   rgba(255,255,255,.04);
+  --kpi-bg:      #111f38;
+  --brand-bg:    #162240;
+  --chart-grid:  rgba(255,255,255,.06);
+  --chart-tick:  #64748B;
+  --tt-bg:       #111f38;
+  --tt-title:    #ffffff;
+  --tt-body:     #94A3B8;
+  --tt-bd:       rgba(255,255,255,.1);
+  --scrollbar:   rgba(255,255,255,.1);
+  --toggle-icon: "☀";
+}
+
+/* ── Light theme ── */
+[data-theme="light"] {
+  --bg:          #EEF2F7;
+  --bg2:         #FFFFFF;
+  --bg3:         #F4F7FB;
+  --surface:     #FFFFFF;
+  --surface2:    #F4F7FB;
+  --fg:          #0F172A;
+  --fg2:         #334155;
+  --fg3:         #64748B;
+  --border:      rgba(0,0,0,.09);
+  --border2:     rgba(0,0,0,.16);
+  --row-stripe:  rgba(0,0,0,.02);
+  --row-hover:   rgba(0,0,0,.03);
+  --pill-bg:     rgba(0,0,0,.06);
+  --icon-bg:     rgba(0,0,0,.06);
+  --icon-bg-h:   rgba(0,0,0,.11);
+  --input-bg:    #FFFFFF;
+  --input-bd:    rgba(0,0,0,.14);
+  --api-bg:      #F0F4FA;
+  --mini-bg:     rgba(0,0,0,.04);
+  --seg-tag-bg:  transparent;
+  --seg-tag-bd:  rgba(0,0,0,.13);
+  --seg-tag-fg:  #475569;
+  --track-bg:    rgba(0,0,0,.09);
+  --sov-bg:      rgba(0,0,0,.05);
+  --ai-bg:       linear-gradient(135deg,rgba(29,158,117,.08),rgba(83,74,183,.05));
+  --ai-bd:       rgba(29,158,117,.3);
+  --wave-bg:     rgba(29,158,117,.1);
+  --wave-bd:     rgba(29,158,117,.35);
+  --nav-active:  rgba(29,158,117,.1);
+  --nav-hover:   rgba(0,0,0,.04);
+  --kpi-bg:      #FFFFFF;
+  --brand-bg:    #F4F7FB;
+  --chart-grid:  rgba(0,0,0,.07);
+  --chart-tick:  #64748B;
+  --tt-bg:       #1E293B;
+  --tt-title:    #ffffff;
+  --tt-body:     #94A3B8;
+  --tt-bd:       rgba(255,255,255,.08);
+  --scrollbar:   rgba(0,0,0,.12);
+  --toggle-icon: "☾";
+}
+
+/* ── Theme transition ── */
+*, *::before, *::after {
+  transition: background-color .25s ease, border-color .25s ease, color .15s ease;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:var(--font);background:var(--bg);color:var(--fg);min-height:100vh;overflow-x:hidden}
+
+/* ── Layout ── */
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+
+/* ── Sidebar ── */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo-wrap{padding:22px 18px 18px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo-dot{width:30px;height:30px;border-radius:9px;background:var(--teal);display:grid;place-items:center;flex-shrink:0}
+.logo-dot svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.logo-name{font-size:13px;font-weight:600;line-height:1.2;color:var(--fg)}
+.logo-sub{font-size:10px;color:var(--fg3);margin-top:1px}
+.wave-chip{display:inline-flex;align-items:center;gap:6px;background:var(--wave-bg);border:1px solid var(--wave-bd);border-radius:20px;padding:4px 10px;font-size:10px;color:var(--kasi-teal-md)}
+.wave-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.nav-section{font-size:9px;font-weight:600;letter-spacing:.1em;color:var(--fg3);padding:18px 18px 5px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 18px;font-size:12px;color:var(--text3);cursor:pointer;border-left:2px solid transparent;transition:all .15s;user-select:none}
+.nav-item:hover{color:var(--fg);background:var(--nav-hover)}
+.nav-item.active{color:var(--fg);border-left-color:var(--teal);background:rgba(29,158,117,.08)}
+.nav-icon{width:14px;height:14px;opacity:.55;flex-shrink:0}
+.nav-item.active .nav-icon{opacity:1}
+.nav-badge{margin-left:auto;font-size:9px;background:var(--teal);color:#0A1628;border-radius:10px;padding:1px 6px;font-weight:700}
+
+.sidebar-footer{margin-top:auto;padding:14px 18px;border-top:1px solid var(--border);font-size:10px;color:var(--fg3);line-height:1.7}
+
+/* ── Main ── */
+.main{display:flex;flex-direction:column;overflow:hidden}
+
+/* ── Topbar ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 26px;height:56px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.topbar-left{display:flex;flex-direction:column}
+.topbar-title{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
+.topbar-meta{font-size:10px;color:var(--fg3);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.pill-group{display:flex;gap:3px;background:var(--pill-bg);border-radius:8px;padding:3px}
+.pill{padding:4px 10px;border-radius:5px;font-size:11px;color:var(--fg3);cursor:pointer;transition:all .15s}
+.pill:hover{color:var(--fg)}
+.pill.active{background:var(--teal);color:#0A1628;font-weight:600}
+.icon-btn{width:32px;height:32px;border-radius:8px;background:var(--icon-bg);border:none;cursor:pointer;display:grid;place-items:center;color:var(--fg3);transition:all .15s}
+.icon-btn:hover{background:var(--icon-bg-h);color:var(--fg)}
+.icon-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+
+/* ── Screens ── */
+.screen{display:none;padding:22px 26px;overflow-y:auto;flex:1;background:var(--bg)}
+.screen.active{display:block}
+
+/* ── Filter bar ── */
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.filter-label{font-size:10px;color:var(--fg3)}
+.filter-sep{width:1px;height:18px;background:var(--border)}
+.filter-select{background:var(--surface);border:1px solid var(--input-bd);color:var(--fg);font-family:var(--font);font-size:11px;padding:5px 10px;border-radius:7px;cursor:pointer;outline:none;transition:border-color .15s}
+.filter-select:hover,.filter-select:focus{border-color:var(--teal)}
+
+/* ── AI bar ── */
+.ai-bar{display:flex;align-items:flex-start;gap:12px;background:var(--ai-bg);border:1px solid var(--ai-bd);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.ai-icon{width:30px;height:30px;border-radius:9px;background:var(--teal);display:grid;place-items:center;flex-shrink:0;font-size:14px;color:#fff}
+.ai-label{font-size:9px;font-weight:700;letter-spacing:.09em;color:var(--teal-mid);text-transform:uppercase;margin-bottom:3px}
+.ai-text{font-size:11.5px;color:var(--fg2);line-height:1.6}
+.ai-text strong{color:var(--fg);font-weight:600}
+
+/* ── KPI Cards ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:18px}
+.kpi-card{background:var(--kpi-bg);border:1px solid var(--border);border-radius:12px;padding:15px 17px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .15s}
+.kpi-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0}
+.kpi-card.c-teal::before{background:var(--teal)}
+.kpi-card.c-amber::before{background:var(--amber)}
+.kpi-card.c-blue::before{background:var(--blue)}
+.kpi-card.c-purple::before{background:var(--purple)}
+.kpi-label{font-size:10px;color:var(--fg3);margin-bottom:7px}
+.kpi-val{font-size:30px;font-weight:300;letter-spacing:-.02em;line-height:1;margin-bottom:7px}
+.kpi-delta{font-size:11px}
+.kpi-delta.up{color:var(--teal-mid)}
+.kpi-delta.down{color:#E07050}
+
+/* ── Section row ── */
+.sec-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-size:12px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
+.sec-hint{font-size:10px;color:var(--fg3)}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card+.card{margin-top:14px}
+
+/* ── Grid helpers ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:14px}
+.g32{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:14px;margin-bottom:14px}
+
+/* ── Reach bars ── */
+.reach-list{display:flex;flex-direction:column;gap:9px}
+.rrow{display:flex;align-items:center;gap:9px}
+.rlbl{font-size:11px;color:var(--fg3);width:74px;flex-shrink:0}
+.rtrack{flex:1;height:5px;background:var(--track-bg);border-radius:3px;overflow:hidden}
+.rfill{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.rpct{font-size:11px;font-weight:600;color:var(--fg);width:30px;text-align:right;font-family:var(--mono)}
+.rdelta{font-size:10px;width:42px;text-align:right;font-family:var(--mono)}
+.pos{color:var(--teal-mid)}.neg{color:#F0997B}
+
+/* ── Segment tags ── */
+.seg-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.seg-tag{padding:4px 11px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--seg-tag-bd);color:var(--seg-tag-fg);transition:all .15s;background:transparent}
+.seg-tag:hover{color:var(--fg);border-color:var(--border2)}
+.seg-tag.on{background:rgba(29,158,117,.14);border-color:rgba(29,158,117,.38);color:var(--teal-mid)}
+
+/* ── Mini stat ── */
+.mini-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}
+.mini-stat{background:var(--mini-bg);border-radius:8px;padding:8px;text-align:center}
+.mini-val{font-size:17px;font-weight:600;color:var(--fg)}
+.mini-lbl{font-size:9px;color:var(--fg3);margin-top:2px}
+
+/* ── Overlap ── */
+.overlap-wrap{display:flex;align-items:center;justify-content:center;padding:12px 0 6px;position:relative;height:95px}
+.oc{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600}
+.oc-tv{width:125px;height:85px;left:15px;background:rgba(24,95,165,.18);border:1.5px solid var(--blue);color:#85B7EB}
+.oc-dig{width:125px;height:85px;right:15px;background:rgba(29,158,117,.18);border:1.5px solid var(--teal);color:var(--teal-mid);padding-left:32px}
+.oc-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:10px;color:var(--fg3);text-align:center;z-index:2}
+
+/* ── SLA ── */
+.sla-list{display:flex;flex-direction:column;gap:7px}
+.sla-row{display:flex;align-items:center;gap:7px;font-size:11px}
+.sla-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sla-name{flex:1;color:var(--fg3)}
+.sla-val{font-weight:600;font-family:var(--mono);font-size:10px}
+.ok{color:var(--teal-mid)}.warn{color:#EF9F27}
+
+/* ── Fusion ── */
+.fusion-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:10px 0}
+.fc{padding:3px 9px;border-radius:10px;font-size:10px;font-weight:500}
+.fc-blue{background:rgba(24,95,165,.18);color:#85B7EB;border:1px solid rgba(24,95,165,.28)}
+.fc-teal{background:rgba(29,158,117,.13);color:var(--teal-mid);border:1px solid rgba(29,158,117,.28)}
+.fc-amber{background:rgba(186,117,23,.13);color:#EF9F27;border:1px solid rgba(186,117,23,.28)}
+.fc-gray{background:var(--mini-bg);color:var(--fg3);border:1px solid var(--border2)}
+.farrow{color:var(--fg3);font-size:11px}
+
+/* ── Data table ── */
+.dtable{width:100%;border-collapse:collapse;font-size:11px}
+.dtable th{font-size:9px;font-weight:700;letter-spacing:.07em;color:var(--fg3);text-transform:uppercase;padding:0 10px 9px;text-align:left;border-bottom:1px solid var(--border)}
+.dtable td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--fg2)}
+.dtable tr:last-child td{border-bottom:none}
+.dtable tr:hover td{background:var(--row-hover)}
+.ch-name{color:var(--fg);font-weight:500}
+.conf-bar{display:flex;align-items:center;gap:5px}
+.ctrack{width:38px;height:3px;background:var(--track-bg);border-radius:2px}
+.cfill{height:100%;border-radius:2px;background:var(--teal)}
+
+/* ── Chart wrap ── */
+.chart-wrap{position:relative;height:190px}
+.chart-wrap2{position:relative;height:240px}
+.chart-wrap3{position:relative;height:280px}
+
+/* ── Export buttons ── */
+.exp-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:11px}
+.exp-btn{padding:5px 11px;font-size:10px;border-radius:7px;cursor:pointer;border:1px solid var(--border2);background:var(--mini-bg);color:var(--fg3);font-family:var(--font);transition:all .15s}
+.exp-btn:hover{background:var(--icon-bg-h);color:var(--fg);border-color:var(--border2)}
+
+/* ── Tags / badges ── */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.b-teal{background:rgba(29,158,117,.15);color:var(--teal-mid);border:1px solid rgba(29,158,117,.25)}
+.b-amber{background:rgba(186,117,23,.12);color:#EF9F27;border:1px solid rgba(186,117,23,.22)}
+.b-red{background:rgba(216,90,48,.12);color:#F0997B;border:1px solid rgba(216,90,48,.22)}
+.b-blue{background:rgba(24,95,165,.12);color:#85B7EB;border:1px solid rgba(24,95,165,.22)}
+.b-purple{background:rgba(83,74,183,.12);color:#AFA9EC;border:1px solid rgba(83,74,183,.22)}
+
+/* ── Timeline ── */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-row{display:grid;grid-template-columns:80px 1fr;gap:14px;padding-bottom:16px;position:relative}
+.tl-row::before{content:'';position:absolute;left:88px;top:6px;bottom:0;width:1px;background:var(--border)}
+.tl-row:last-child::before{display:none}
+.tl-time{font-size:10px;color:var(--fg3);font-family:var(--mono);padding-top:3px;text-align:right}
+.tl-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.tl-body{padding-left:14px}
+.tl-title{font-size:11px;font-weight:600;color:var(--fg);margin-bottom:2px}
+.tl-desc{font-size:10px;color:var(--fg3);line-height:1.5}
+
+/* ── API block ── */
+.api-block{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--kasi-blue);line-height:1.8;overflow-x:auto}
+.api-block .kw{color:var(--teal-mid)}
+.api-block .str{color:#EF9F27}
+.api-block .num{color:#AFA9EC}
+.api-block .cmt{color:var(--text3)}
+
+/* ── Step cards ── */
+.step-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.step-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 12px;text-align:center;position:relative}
+.step-card::after{content:'→';position:absolute;right:-12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text3)}
+.step-card:last-child::after{display:none}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--teal);color:#0A1628;font-size:11px;font-weight:700;display:grid;place-items:center;margin:0 auto 8px}
+.step-title{font-size:11px;font-weight:600;color:var(--fg);margin-bottom:4px}
+.step-desc{font-size:9px;color:var(--fg3);line-height:1.5}
+
+/* ── Brand table ── */
+.brand-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.brand-card{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px}
+.brand-name{font-size:12px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.brand-row{display:flex;justify-content:space-between;align-items:center;font-size:10px;padding:3px 0;border-bottom:1px solid var(--border)}
+.brand-row:last-child{border-bottom:none}
+.brand-lbl{color:var(--fg3)}
+
+/* ── SOV bars ── */
+.sov-list{display:flex;flex-direction:column;gap:8px}
+.sov-row{display:flex;align-items:center;gap:10px;font-size:11px}
+.sov-lbl{width:90px;color:var(--text3);flex-shrink:0}
+.sov-track{flex:1;height:18px;background:var(--sov-bg);border-radius:5px;overflow:hidden;display:flex}
+.sov-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:rgba(255,255,255,.8);transition:width .7s cubic-bezier(.4,0,.2,1)}
+.sov-total{width:40px;font-family:var(--mono);font-size:10px;color:var(--fg3);text-align:right}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:2px}
+
+/* ── Misc ── */
+hr.div{border:none;border-top:1px solid var(--border);margin:14px 0}
+.muted{color:var(--fg3);font-size:11px;line-height:1.6}
+.flag{color:var(--teal-mid);font-size:10px;margin-top:6px;display:block}
+
+/* ── Theme toggle button ── */
+.theme-toggle { font-family: inherit; }
+[data-theme="light"] .theme-toggle { background: rgba(10,22,40,.07); border: 1px solid rgba(10,22,40,.15); }
+[data-theme="light"] .theme-toggle:hover { background: rgba(10,22,40,.13); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ══ SIDEBAR ═══════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-mark">
+      <div class="logo-dot">
+        <svg viewBox="0 0 16 16"><polyline points="2,12 6,6 9,9 14,3"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">GAMPS Intelligence</div>
+        <div class="logo-sub">Powered by Kasi Insight</div>
+      </div>
+    </div>
+    <div class="wave-chip"><div class="wave-dot"></div>Wave 12 · Q1 2025 · Live</div>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" data-screen="media-reach">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+    Media reach<span class="nav-badge">Live</span>
+  </div>
+  <div class="nav-item" data-screen="audience">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-2.8 2.2-5 5-5"/><circle cx="12" cy="7" r="2"/><path d="M10 14c0-2.2 1.8-4 4-4" stroke-dasharray="2 1"/></svg>
+    Audience segments
+  </div>
+  <div class="nav-item" data-screen="products">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M4 4V2a1 1 0 011-1h6a1 1 0 011 1v2M4 4v10a1 1 0 001 1h6a1 1 0 001-1V4"/></svg>
+    Product usage
+  </div>
+
+  <div class="nav-section">Planning</div>
+  <div class="nav-item" data-screen="cross-media">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="8" r="2.5"/><circle cx="12" cy="8" r="2.5"/><path d="M6.5 8h3" stroke-dasharray="1.5 1"/></svg>
+    Cross-media planner
+  </div>
+  <div class="nav-item" data-screen="brand-lift">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="2,12 5,7 8,9 11,5 14,3"/></svg>
+    Brand lift tracker
+  </div>
+  <div class="nav-item" data-screen="sov">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="3" height="8" rx="1"/><rect x="6.5" y="3" width="3" height="11" rx="1"/><rect x="11" y="1" width="3" height="13" rx="1"/></svg>
+    SOV validation
+  </div>
+
+  <div class="nav-section">Data</div>
+  <div class="nav-item" data-screen="api-exports">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M5 7l3 3 3-3M3 13h10"/></svg>
+    API & exports
+  </div>
+  <div class="nav-item" data-screen="fusion">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5"/><path d="M8 3v5l3 2"/></svg>
+    Fusion pipeline
+  </div>
+
+  <div class="sidebar-footer">
+    Published 3 days ago<br>
+    Model confidence: <span style="color:var(--kasi-teal-md);font-weight:600">94.2%</span><br>
+    n = 8,400 · ICC/ESOMAR compliant
+  </div>
+</aside>
+
+<!-- ══ MAIN ═══════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title" id="topbar-title">Media reach dashboard</div>
+      <div class="topbar-meta" id="topbar-meta">Ghana · Adults 15+ · All 16 regions · n = 8,400</div>
+    </div>
+    <div class="topbar-right">
+      <div class="pill-group" id="region-pills">
+        <div class="pill active" data-region="national">National</div>
+        <div class="pill" data-region="accra">Gr. Accra</div>
+        <div class="pill" data-region="ashanti">Ashanti</div>
+        <div class="pill" data-region="northern">Northern</div>
+      </div>
+      <button class="icon-btn" title="Download CSV" onclick="alert('CSV export ready — connect to /api/v1/export?format=csv&wave=12&region='+currentRegion)">
+        <svg viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M2 13h12"/></svg>
+      </button>
+      <button class="icon-btn" title="Refresh">
+        <svg viewBox="0 0 16 16"><path d="M13 3A7 7 0 102 10"/><polyline points="2,6 2,10 6,10"/></svg>
+      </button>
+      <button class="icon-btn theme-toggle" id="theme-toggle" title="Toggle light/dark" onclick="toggleTheme()" style="font-size:14px;line-height:1">
+        <span id="theme-icon">☀</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: Media Reach ══════════════════════════ -->
+  <div class="screen active" id="screen-media-reach">
+    <div class="filter-bar">
+      <span class="filter-label">Wave</span>
+      <select class="filter-select" id="wave-select" onchange="updateWave(this.value)">
+        <option value="q1">Q1 2025 — Wave 12</option>
+        <option value="q4">Q4 2024 — Wave 11</option>
+        <option value="q3">Q3 2024 — Wave 10</option>
+      </select>
+      <div class="filter-sep"></div>
+      <span class="filter-label">Age</span>
+      <select class="filter-select" onchange="filterChanged()"><option>All (15+)</option><option>15–24</option><option>25–44</option><option>45–64</option></select>
+      <span class="filter-label">Gender</span>
+      <select class="filter-select" onchange="filterChanged()"><option>All</option><option>Male</option><option>Female</option></select>
+      <span class="filter-label">LSM</span>
+      <select class="filter-select" onchange="filterChanged()"><option>All LSMs</option><option>LSM 1–4</option><option>LSM 5–7</option><option>LSM 8–10</option></select>
+    </div>
+
+    <div class="ai-bar">
+      <div class="ai-icon">✦</div>
+      <div>
+        <div class="ai-label">AI Insight — Wave 12</div>
+        <div class="ai-text" id="ai-text"><strong>Digital reach among 15–24s in Greater Accra surpassed TV for the first time this wave (+6pp).</strong> Radio holds strongest in Northern and Savannah regions (+18pp vs national). Cross-media overlap at 31% — cross-platform schedules recommended for FMCG brands targeting urban youth.</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card c-teal"><div class="kpi-label">TV weekly reach</div><div class="kpi-val" id="kpi-tv">74%</div><div class="kpi-delta up" id="kpi-tv-d">↑ +2.1pp vs Q4</div></div>
+      <div class="kpi-card c-amber"><div class="kpi-label">Radio weekly reach</div><div class="kpi-val" id="kpi-radio">61%</div><div class="kpi-delta down" id="kpi-radio-d">↓ −0.8pp vs Q4</div></div>
+      <div class="kpi-card c-blue"><div class="kpi-label">Digital daily reach</div><div class="kpi-val" id="kpi-dig">48%</div><div class="kpi-delta up" id="kpi-dig-d">↑ +5.4pp vs Q4</div></div>
+      <div class="kpi-card c-purple"><div class="kpi-label">Cross-media overlap</div><div class="kpi-val" id="kpi-cross">31%</div><div class="kpi-delta up" id="kpi-cross-d">↑ +1.2pp vs Q4</div></div>
+    </div>
+
+    <div class="g3">
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Platform reach by channel</div><div class="sec-hint">Weekly reach %</div></div>
+        <div class="reach-list" id="reach-list"></div>
+        <div style="margin-top:16px"><div class="chart-wrap"><canvas id="reachChart"></canvas></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="flex:1">
+          <div class="sec-row"><div class="sec-title">TV + digital overlap</div><div class="sec-hint">Unique vs shared</div></div>
+          <div class="overlap-wrap">
+            <div class="oc oc-tv">TV only<br><span id="overlap-tv-only">43%</span></div>
+            <div class="oc oc-dig">Digital<br>only <span id="overlap-dig-only">17%</span></div>
+            <div class="oc-mid">Both<br><strong style="font-size:13px;color:var(--fg)" id="overlap-both">31%</strong></div>
+          </div>
+          <div style="font-size:10px;color:var(--text3);text-align:center;margin-top:6px">Total unduplicated: <strong style="color:var(--fg)" id="overlap-total">91%</strong></div>
+        </div>
+        <div class="card" style="flex:1">
+          <div class="sec-row"><div class="sec-title">Data freshness SLAs</div><div class="sec-hint">Wave 12</div></div>
+          <div class="sla-list">
+            <div class="sla-row"><div class="sla-dot" style="background:var(--teal)"></div><div class="sla-name">Monthly pulse</div><div class="sla-val ok">3 days ✓</div></div>
+            <div class="sla-row"><div class="sla-dot" style="background:var(--teal)"></div><div class="sla-name">Daily tracker</div><div class="sla-val ok">22h avg ✓</div></div>
+            <div class="sla-row"><div class="sla-dot" style="background:var(--teal)"></div><div class="sla-name">API uptime</div><div class="sla-val ok">99.8% ✓</div></div>
+            <div class="sla-row"><div class="sla-dot" style="background:#EF9F27"></div><div class="sla-name">Fusion update</div><div class="sla-val warn">6 days !</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-row" style="margin-bottom:12px"><div class="sec-title">Full channel breakdown — Wave 12 vs Wave 11</div><div class="sec-hint" id="table-region-label">Ghana National · Adults 15+</div></div>
+      <table class="dtable"><thead><tr><th>Channel</th><th>Weekly reach %</th><th>vs Q4 (pp)</th><th>vs Q3 (pp)</th><th>Confidence</th><th>Trend</th></tr></thead>
+      <tbody id="table-body"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: Audience Segments ═══════════════════ -->
+  <div class="screen" id="screen-audience">
+    <div class="ai-bar">
+      <div class="ai-icon">✦</div>
+      <div>
+        <div class="ai-label">AI Insight — Segments</div>
+        <div class="ai-text"><strong>Urban youth 15–24 is the fastest-growing digital segment (+8pp YoY).</strong> Rural adults remain radio-dominant with digital at 22%. LSM 8–10 shows strongest cross-media consumption and highest purchase intent at 77%.</div>
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:14px">
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Segment explorer</div><div class="sec-hint">Select a segment</div></div>
+        <div class="seg-tags" id="seg-tags">
+          <div class="seg-tag on" data-seg="youth">Urban youth 15–24</div>
+          <div class="seg-tag" data-seg="women">Urban women 25–44</div>
+          <div class="seg-tag" data-seg="lsm">LSM 8–10</div>
+          <div class="seg-tag" data-seg="rural">Rural adults</div>
+          <div class="seg-tag" data-seg="northern">Northern regions</div>
+          <div class="seg-tag" data-seg="heavytv">Heavy TV viewers</div>
+          <div class="seg-tag" data-seg="digital">Digital natives</div>
+        </div>
+        <div id="seg-profile"></div>
+      </div>
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Population breakdown</div><div class="sec-hint">Adults 15+</div></div>
+        <div class="chart-wrap2"><canvas id="segPieChart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-row" style="margin-bottom:12px"><div class="sec-title">All segment media profiles</div><div class="sec-hint">Wave 12 · Weekly reach %</div></div>
+      <table class="dtable"><thead><tr><th>Segment</th><th>Pop (M)</th><th>TV %</th><th>Radio %</th><th>Digital %</th><th>Facebook %</th><th>YouTube %</th><th>LSM 7–10 %</th><th>Purchase intent</th></tr></thead>
+      <tbody id="seg-table-body"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: Product Usage ════════════════════════ -->
+  <div class="screen" id="screen-products">
+    <div class="ai-bar">
+      <div class="ai-icon">✦</div>
+      <div>
+        <div class="ai-label">AI Insight — Products</div>
+        <div class="ai-text"><strong>Mobile banking adoption up +11pp YoY, now at 44% of adults.</strong> FMCG categories show strong Q1 uplift. Telecom churn risk highest in LSM 1–4 segment — data plan affordability is the primary driver.</div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Category reach — weekly %</div><div class="sec-hint">Wave 12</div></div>
+        <div class="chart-wrap2"><canvas id="productChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Key category trends</div><div class="sec-hint">YoY change (pp)</div></div>
+        <div class="chart-wrap2"><canvas id="productTrendChart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-row" style="margin-bottom:12px"><div class="sec-title">Product category detail</div><div class="sec-hint">Wave 12 usage data</div></div>
+      <table class="dtable"><thead><tr><th>Category</th><th>Weekly usage %</th><th>YoY (pp)</th><th>Top segment</th><th>Urban vs rural gap</th><th>LSM 8–10 index</th></tr></thead>
+      <tbody>
+        <tr><td class="ch-name">Mobile banking</td><td style="font-weight:600;color:var(--fg)">44%</td><td class="pos">+11pp</td><td><span class="badge b-blue">Urban youth</span></td><td class="pos">+28pp</td><td>162</td></tr>
+        <tr><td class="ch-name">Telecom / data plans</td><td style="font-weight:600;color:var(--fg)">78%</td><td class="pos">+4pp</td><td><span class="badge b-teal">All adults</span></td><td class="pos">+18pp</td><td>110</td></tr>
+        <tr><td class="ch-name">FMCG — personal care</td><td style="font-weight:600;color:var(--fg)">91%</td><td class="pos">+2pp</td><td><span class="badge b-teal">All adults</span></td><td class="neg">−6pp</td><td>125</td></tr>
+        <tr><td class="ch-name">Beverages (branded)</td><td style="font-weight:600;color:var(--fg)">68%</td><td class="pos">+3pp</td><td><span class="badge b-blue">Urban women</span></td><td class="pos">+12pp</td><td>138</td></tr>
+        <tr><td class="ch-name">Health insurance</td><td style="font-weight:600;color:var(--fg)">31%</td><td class="pos">+7pp</td><td><span class="badge b-purple">LSM 8–10</span></td><td class="pos">+22pp</td><td>195</td></tr>
+        <tr><td class="ch-name">E-commerce</td><td style="font-weight:600;color:var(--fg)">22%</td><td class="pos">+9pp</td><td><span class="badge b-blue">Urban youth</span></td><td class="pos">+31pp</td><td>201</td></tr>
+        <tr><td class="ch-name">Traditional banking</td><td style="font-weight:600;color:var(--fg)">56%</td><td class="neg">−2pp</td><td><span class="badge b-amber">45–64</span></td><td class="pos">+16pp</td><td>158</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: Cross-Media Planner ══════════════════ -->
+  <div class="screen" id="screen-cross-media">
+    <div class="ai-bar">
+      <div class="ai-icon">✦</div>
+      <div>
+        <div class="ai-label">AI Insight — Cross-media</div>
+        <div class="ai-text"><strong>A TV + Facebook + Radio combination reaches 89% of adults 25–44 with 4+ OTS.</strong> Adding YouTube reduces cost-per-reach by ~18% for the 15–24 urban segment. Diminishing returns set in after 4 channels for most target groups.</div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Reach build by channel combination</div><div class="sec-hint">Cumulative unduplicated reach %</div></div>
+        <div class="chart-wrap3"><canvas id="reachBuildChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Audience overlap matrix</div><div class="sec-hint">Shared reach % between channels</div></div>
+        <div class="chart-wrap3"><canvas id="overlapChart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-row" style="margin-bottom:12px"><div class="sec-title">Recommended schedule — Urban adults 25–44</div><div class="sec-hint">To achieve 80%+ reach at 3+ OTS</div></div>
+      <div class="step-grid">
+        <div class="step-card"><div class="step-num">1</div><div class="step-title">TV linear</div><div class="step-desc">40% budget · 68% reach</div></div>
+        <div class="step-card"><div class="step-num">2</div><div class="step-title">Radio (FM)</div><div class="step-desc">20% budget · +14pp incremental</div></div>
+        <div class="step-card"><div class="step-num">3</div><div class="step-title">Facebook</div><div class="step-desc">20% budget · +9pp incremental</div></div>
+        <div class="step-card"><div class="step-num">4</div><div class="step-title">YouTube</div><div class="step-desc">12% budget · +5pp incremental</div></div>
+        <div class="step-card"><div class="step-num">5</div><div class="step-title">WhatsApp</div><div class="step-desc">8% budget · +2pp incremental</div></div>
+      </div>
+      <div class="muted" style="margin-top:8px">Combined unduplicated reach: <strong style="color:var(--fg)">98%</strong> · Effective frequency 3+ reached: <strong style="color:var(--fg)">81%</strong> · Source: GAMPS Wave 12 fusion model</div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: Brand Lift ════════════════════════════ -->
+  <div class="screen" id="screen-brand-lift">
+    <div class="ai-bar">
+      <div class="ai-icon">✦</div>
+      <div>
+        <div class="ai-label">AI Insight — Brand lift</div>
+        <div class="ai-text"><strong>Cross-media campaigns show 2.4× higher brand recall vs single-channel.</strong> TV drives awareness, digital drives consideration and intent. Brands with 3+ touchpoints show statistically significant uplift in purchase intent within 4 weeks.</div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Brand lift by metric — Wave 12</div><div class="sec-hint">% uplift vs control group</div></div>
+        <div class="chart-wrap3"><canvas id="liftChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Lift trend — past 4 waves</div><div class="sec-hint">Brand awareness %</div></div>
+        <div class="chart-wrap3"><canvas id="liftTrendChart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-row" style="margin-bottom:12px"><div class="sec-title">Brand tracking detail — top tracked brands</div><div class="sec-hint">Wave 12 · Ghana National</div></div>
+      <div class="brand-grid" id="brand-grid"></div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: SOV Validation ═══════════════════════ -->
+  <div class="screen" id="screen-sov">
+    <div class="ai-bar">
+      <div class="ai-icon">✦</div>
+      <div>
+        <div class="ai-label">AI Insight — SOV</div>
+        <div class="ai-text"><strong>Telecom category SOV is heavily skewed toward TV (58%) vs digital (24%).</strong> GAMPS data suggests digital under-investment relative to audience time-spent. Brands that shifted 10pp of TV budget to digital saw +4pp awareness uplift in Wave 12.</div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Share of voice by channel — Telecoms</div><div class="sec-hint">Wave 12 · % of category ad spend</div></div>
+        <div class="chart-wrap3"><canvas id="sovChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">SOV vs SOM analysis</div><div class="sec-hint">Advertising spend vs market share</div></div>
+        <div class="chart-wrap3"><canvas id="sovSomChart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-row" style="margin-bottom:12px"><div class="sec-title">SOV breakdown by brand</div><div class="sec-hint">Telecom category · Wave 12</div></div>
+      <div class="sov-list" id="sov-list"></div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: API & Exports ═════════════════════════ -->
+  <div class="screen" id="screen-api-exports">
+    <div class="g2">
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">REST API — quick reference</div><div class="sec-hint">OAuth 2.0 · JSON · v1</div></div>
+        <div class="muted" style="margin-bottom:10px">Base URL: <code style="color:var(--teal-mid);font-family:var(--mono)">https://api.gamps.kasiinsight.com/v1</code></div>
+        <div class="api-block">
+<span class="cmt"># Get national weekly reach for a wave</span>
+<span class="kw">GET</span> /reach?<span class="str">wave=2025Q1</span>&<span class="str">region=national</span>
+
+<span class="cmt"># Get segment profile</span>
+<span class="kw">GET</span> /segments/<span class="str">urban_youth</span>?<span class="str">wave=2025Q1</span>
+
+<span class="cmt"># Get cross-media overlap</span>
+<span class="kw">GET</span> /overlap?<span class="str">channels=tv,digital</span>&<span class="str">region=accra</span>
+
+<span class="cmt"># Daily tracker (refreshes every 24h)</span>
+<span class="kw">GET</span> /tracker/daily?<span class="str">metric=digital_reach</span>
+        </div>
+        <div class="muted" style="margin-top:10px">Sample response:</div>
+        <div class="api-block">
+{
+  <span class="kw">"wave"</span>: <span class="str">"2025Q1"</span>,
+  <span class="kw">"region"</span>: <span class="str">"national"</span>,
+  <span class="kw">"n"</span>: <span class="num">8400</span>,
+  <span class="kw">"tv_weekly_reach"</span>: <span class="num">0.74</span>,
+  <span class="kw">"confidence"</span>: <span class="num">0.942</span>,
+  <span class="kw">"delta_vs_prev"</span>: <span class="num">+0.021</span>
+}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="sec-row"><div class="sec-title">Bulk downloads</div><div class="sec-hint">Wave 12</div></div>
+          <div class="sla-list">
+            <div class="sla-row"><div class="sla-dot" style="background:var(--blue)"></div><div class="sla-name">Full microdata (SPSS)</div><div class="sla-val ok">Ready ↓</div></div>
+            <div class="sla-row"><div class="sla-dot" style="background:var(--teal)"></div><div class="sla-name">Full microdata (CSV)</div><div class="sla-val ok">Ready ↓</div></div>
+            <div class="sla-row"><div class="sla-dot" style="background:var(--amber)"></div><div class="sla-name">Segment profiles (Excel)</div><div class="sla-val ok">Ready ↓</div></div>
+            <div class="sla-row"><div class="sla-dot" style="background:var(--purple)"></div><div class="sla-name">Cross-media tables (CSV)</div><div class="sla-val ok">Ready ↓</div></div>
+            <div class="sla-row"><div class="sla-dot" style="background:var(--teal)"></div><div class="sla-name">Archive — all waves</div><div class="sla-val ok">Ready ↓</div></div>
+          </div>
+          <div class="exp-row">
+            <button class="exp-btn">Download SPSS</button>
+            <button class="exp-btn">Download CSV</button>
+            <button class="exp-btn">Download Excel</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-row"><div class="sec-title">Compatible tools</div><div class="sec-hint">Direct integration</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+            <div style="background:var(--brand-bg);border-radius:8px;padding:10px;font-size:11px;color:var(--fg);border:1px solid var(--border)">IMS Media Planning<span class="flag" style="margin-top:4px">Direct API feed ✓</span></div>
+            <div style="background:var(--brand-bg);border-radius:8px;padding:10px;font-size:11px;color:var(--fg);border:1px solid var(--border)">Telmar<span class="flag" style="margin-top:4px">CSV + API ✓</span></div>
+            <div style="background:var(--brand-bg);border-radius:8px;padding:10px;font-size:11px;color:var(--fg);border:1px solid var(--border)">Nielsen<span class="flag" style="margin-top:4px">JSON webhook ✓</span></div>
+            <div style="background:var(--brand-bg);border-radius:8px;padding:10px;font-size:11px;color:var(--fg);border:1px solid var(--border)">SPSS / R / Python<span class="flag" style="margin-top:4px">SAV + CSV ✓</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-row" style="margin-bottom:12px"><div class="sec-title">API usage — past 30 days</div><div class="sec-hint">Requests by endpoint</div></div>
+      <div class="chart-wrap"><canvas id="apiUsageChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: Fusion Pipeline ═══════════════════════ -->
+  <div class="screen" id="screen-fusion">
+    <div class="ai-bar">
+      <div class="ai-icon">✦</div>
+      <div>
+        <div class="ai-label">AI Insight — Fusion</div>
+        <div class="ai-text"><strong>Wave 12 fusion model confidence at 94.2% — highest since Wave 8.</strong> Probabilistic matching improved by expanding the passive meter panel from 400 to 500 respondents. One SLA breach flagged: fusion model update delayed by 6 days due to CAPI fieldwork extension in Volta region.</div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Pipeline status — Wave 12</div><div class="sec-hint">Real-time</div></div>
+        <div class="timeline" id="pipeline-timeline"></div>
+      </div>
+      <div class="card">
+        <div class="sec-row"><div class="sec-title">Model confidence — trend</div><div class="sec-hint">Per wave</div></div>
+        <div class="chart-wrap2"><canvas id="confChart"></canvas></div>
+        <div class="fusion-row" style="margin-top:12px">
+          <div class="fc fc-blue">CAPI survey</div>
+          <div class="farrow">+</div>
+          <div class="fc fc-teal">Daily tracker</div>
+          <div class="farrow">+</div>
+          <div class="fc fc-amber">Passive meter</div>
+          <div class="farrow">+</div>
+          <div class="fc fc-gray">GSS frame</div>
+          <div class="farrow">→</div>
+          <div class="fc fc-teal">Fused DB</div>
+        </div>
+        <div class="muted" style="margin-top:8px">Probabilistic matching · Privacy-preserving · No personal identifiers</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-row" style="margin-bottom:12px"><div class="sec-title">All waves — quality log</div><div class="sec-hint">Last 6 waves</div></div>
+      <table class="dtable"><thead><tr><th>Wave</th><th>Period</th><th>n (CAPI)</th><th>Panel size</th><th>Fusion confidence</th><th>SLAs met</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="ch-name">Wave 12</td><td>Q1 2025</td><td style="font-family:var(--mono)">8,400</td><td style="font-family:var(--mono)">2,000 + 500</td><td><div class="conf-bar"><div class="ctrack"><div class="cfill" style="width:94%"></div></div><span style="font-family:var(--mono);font-size:10px;color:var(--text3)">94.2%</span></div></td><td><span class="badge b-amber">5/6</span></td><td><span class="badge b-teal">Published</span></td></tr>
+        <tr><td class="ch-name">Wave 11</td><td>Q4 2024</td><td style="font-family:var(--mono)">8,400</td><td style="font-family:var(--mono)">2,000 + 500</td><td><div class="conf-bar"><div class="ctrack"><div class="cfill" style="width:92%"></div></div><span style="font-family:var(--mono);font-size:10px;color:var(--text3)">92.1%</span></div></td><td><span class="badge b-teal">6/6</span></td><td><span class="badge b-teal">Published</span></td></tr>
+        <tr><td class="ch-name">Wave 10</td><td>Q3 2024</td><td style="font-family:var(--mono)">8,400</td><td style="font-family:var(--mono)">2,000 + 400</td><td><div class="conf-bar"><div class="ctrack"><div class="cfill" style="width:90%"></div></div><span style="font-family:var(--mono);font-size:10px;color:var(--text3)">90.8%</span></div></td><td><span class="badge b-teal">6/6</span></td><td><span class="badge b-teal">Published</span></td></tr>
+        <tr><td class="ch-name">Wave 9</td><td>Q2 2024</td><td style="font-family:var(--mono)">8,200</td><td style="font-family:var(--mono)">1,800 + 400</td><td><div class="conf-bar"><div class="ctrack"><div class="cfill" style="width:89%"></div></div><span style="font-family:var(--mono);font-size:10px;color:var(--text3)">89.3%</span></div></td><td><span class="badge b-teal">6/6</span></td><td><span class="badge b-teal">Published</span></td></tr>
+        <tr><td class="ch-name">Wave 8</td><td>Q1 2024</td><td style="font-family:var(--mono)">8,000</td><td style="font-family:var(--mono)">1,800 + 400</td><td><div class="conf-bar"><div class="ctrack"><div class="cfill" style="width:94%"></div></div><span style="font-family:var(--mono);font-size:10px;color:var(--text3)">94.0%</span></div></td><td><span class="badge b-teal">6/6</span></td><td><span class="badge b-teal">Published</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+// ══ DATA ══════════════════════════════════════════════════
+
+const REACH_DATA = {
+  national: {
+    kpis:{tv:74,radio:61,digital:48,cross:31},
+    deltas:{tv:2.1,radio:-0.8,digital:5.4,cross:1.2},
+    overlap:{tvOnly:43,digOnly:17,both:31,total:91},
+    reach:[
+      {ch:'TV (linear)', pct:74,d4:+2.1,color:'#378ADD'},
+      {ch:'Radio',       pct:61,d4:-0.8,color:'#1D9E75'},
+      {ch:'Facebook',    pct:44,d4:+3.2,color:'#7F77DD'},
+      {ch:'WhatsApp',    pct:41,d4:+2.9,color:'#9B8FE0'},
+      {ch:'YouTube',     pct:29,d4:+5.4,color:'#D85A30'},
+      {ch:'Print',       pct:18,d4:-1.1,color:'#888780'},
+      {ch:'VOD / OTT',   pct:12,d4:+3.8,color:'#64748B'},
+    ],
+    table:[
+      {ch:'TV (linear)', pct:74,d4:+2.1,d3:+1.4,conf:94},
+      {ch:'Radio',       pct:61,d4:-0.8,d3:-1.2,conf:96},
+      {ch:'Facebook',    pct:44,d4:+3.2,d3:+5.1,conf:91},
+      {ch:'WhatsApp',    pct:41,d4:+2.9,d3:+4.0,conf:90},
+      {ch:'YouTube',     pct:29,d4:+5.4,d3:+7.2,conf:88},
+      {ch:'Print',       pct:18,d4:-1.1,d3:-2.0,conf:95},
+      {ch:'VOD / OTT',   pct:12,d4:+3.8,d3:+6.1,conf:82},
+    ]
+  },
+  accra:{
+    kpis:{tv:68,radio:52,digital:61,cross:38},
+    deltas:{tv:1.2,radio:-1.4,digital:7.2,cross:2.1},
+    overlap:{tvOnly:36,digOnly:29,both:32,total:97},
+    reach:[
+      {ch:'TV (linear)', pct:68,d4:+1.2,color:'#378ADD'},
+      {ch:'Digital',     pct:61,d4:+7.2,color:'#1D9E75'},
+      {ch:'WhatsApp',    pct:55,d4:+3.1,color:'#9B8FE0'},
+      {ch:'Facebook',    pct:52,d4:+2.8,color:'#7F77DD'},
+      {ch:'Radio',       pct:52,d4:-1.4,color:'#EF9F27'},
+      {ch:'YouTube',     pct:38,d4:+6.1,color:'#D85A30'},
+      {ch:'VOD / OTT',   pct:19,d4:+5.2,color:'#64748B'},
+    ],
+    table:[
+      {ch:'TV (linear)', pct:68,d4:+1.2,d3:+0.8,conf:93},
+      {ch:'Digital',     pct:61,d4:+7.2,d3:+9.0,conf:90},
+      {ch:'WhatsApp',    pct:55,d4:+3.1,d3:+4.5,conf:91},
+      {ch:'Facebook',    pct:52,d4:+2.8,d3:+4.2,conf:90},
+      {ch:'Radio',       pct:52,d4:-1.4,d3:-1.8,conf:95},
+      {ch:'YouTube',     pct:38,d4:+6.1,d3:+8.4,conf:86},
+      {ch:'VOD / OTT',   pct:19,d4:+5.2,d3:+7.1,conf:80},
+    ]
+  },
+  ashanti:{
+    kpis:{tv:76,radio:66,digital:42,cross:28},
+    deltas:{tv:2.4,radio:0.6,digital:4.1,cross:0.9},
+    overlap:{tvOnly:50,digOnly:14,both:26,total:90},
+    reach:[
+      {ch:'TV (linear)', pct:76,d4:+2.4,color:'#378ADD'},
+      {ch:'Radio',       pct:66,d4:+0.6,color:'#1D9E75'},
+      {ch:'Facebook',    pct:41,d4:+2.9,color:'#7F77DD'},
+      {ch:'WhatsApp',    pct:38,d4:+2.5,color:'#9B8FE0'},
+      {ch:'YouTube',     pct:26,d4:+4.8,color:'#D85A30'},
+      {ch:'Print',       pct:20,d4:-0.8,color:'#888780'},
+      {ch:'VOD / OTT',   pct:10,d4:+3.1,color:'#64748B'},
+    ],
+    table:[
+      {ch:'TV (linear)', pct:76,d4:+2.4,d3:+1.6,conf:95},
+      {ch:'Radio',       pct:66,d4:+0.6,d3:-0.2,conf:97},
+      {ch:'Facebook',    pct:41,d4:+2.9,d3:+4.7,conf:92},
+      {ch:'WhatsApp',    pct:38,d4:+2.5,d3:+3.8,conf:91},
+      {ch:'YouTube',     pct:26,d4:+4.8,d3:+6.5,conf:87},
+      {ch:'Print',       pct:20,d4:-0.8,d3:-1.4,conf:96},
+      {ch:'VOD / OTT',   pct:10,d4:+3.1,d3:+4.9,conf:83},
+    ]
+  },
+  northern:{
+    kpis:{tv:61,radio:82,digital:18,cross:14},
+    deltas:{tv:1.0,radio:1.8,digital:2.9,cross:0.4},
+    overlap:{tvOnly:49,digOnly:4,both:12,total:65},
+    reach:[
+      {ch:'Radio',       pct:82,d4:+1.8,color:'#1D9E75'},
+      {ch:'TV (linear)', pct:61,d4:+1.0,color:'#378ADD'},
+      {ch:'Facebook',    pct:22,d4:+1.8,color:'#7F77DD'},
+      {ch:'WhatsApp',    pct:19,d4:+1.5,color:'#9B8FE0'},
+      {ch:'Digital',     pct:18,d4:+2.9,color:'#EF9F27'},
+      {ch:'YouTube',     pct:11,d4:+2.2,color:'#D85A30'},
+      {ch:'Print',       pct:8, d4:-0.5,color:'#888780'},
+    ],
+    table:[
+      {ch:'Radio',       pct:82,d4:+1.8,d3:+2.1,conf:97},
+      {ch:'TV (linear)', pct:61,d4:+1.0,d3:+0.6,conf:94},
+      {ch:'Facebook',    pct:22,d4:+1.8,d3:+3.2,conf:88},
+      {ch:'WhatsApp',    pct:19,d4:+1.5,d3:+2.6,conf:87},
+      {ch:'Digital',     pct:18,d4:+2.9,d3:+4.4,conf:85},
+      {ch:'YouTube',     pct:11,d4:+2.2,d3:+3.5,conf:80},
+      {ch:'Print',       pct:8, d4:-0.5,d3:-0.8,conf:93},
+    ]
+  }
+};
+
+const SEGMENTS = {
+  youth:   {label:'Urban youth 15–24',  pop:'2.4M',tv:52,radio:29,digital:68,fb:60,yt:41,lsm:38,pi:61,note:'Fastest-growing digital segment (+8pp YoY). Digital surpassed TV in Gr. Accra this wave.'},
+  women:   {label:'Urban women 25–44',  pop:'3.1M',tv:71,radio:58,digital:55,fb:52,yt:28,lsm:62,pi:70,note:'High purchase intent. Dual-screen behaviour (TV+mobile) noted across all urban centres.'},
+  lsm:     {label:'LSM 8–10',           pop:'1.8M',tv:80,radio:44,digital:72,fb:65,yt:48,lsm:100,pi:77,note:'Premium segment. Strong cross-media consumption. VOD uptake growing rapidly (+4pp).'},
+  rural:   {label:'Rural adults 25–54', pop:'5.2M',tv:68,radio:74,digital:22,fb:18,yt:11,lsm:28,pi:44,note:'Radio dominant (+18pp vs national). Mobile internet primarily WhatsApp-only in some districts.'},
+  northern:{label:'Northern regions',   pop:'2.9M',tv:61,radio:82,digital:18,fb:14,yt:8, lsm:31,pi:39,note:'Radio over-indexes significantly. Community radio stations reach rural populations effectively.'},
+  heavytv: {label:'Heavy TV viewers',   pop:'4.0M',tv:95,radio:61,digital:41,fb:38,yt:22,lsm:52,pi:53,note:'Core linear TV audience. VOD cross-over growing (+4pp this wave). High brand recall on TV ads.'},
+  digital: {label:'Digital natives',    pop:'1.5M',tv:44,radio:22,digital:89,fb:78,yt:61,lsm:72,pi:55,note:'Cross-platform heavy users. Low TV, high digital dwell time. Instagram and TikTok growing fast.'},
+};
+
+const AI_TEXTS = {
+  q1:'<strong>Digital reach among 15–24s in Greater Accra surpassed TV for the first time this wave (+6pp).</strong> Radio holds strongest in Northern and Savannah regions (+18pp vs national). Cross-media overlap at 31% — cross-platform schedules recommended for FMCG brands targeting urban youth.',
+  q4:'<strong>TV reach rebounded to 72% nationally in Q4, up +1.8pp vs Q3.</strong> Digital daily reach continued upward trajectory (+3.1pp). Radio shows marginal decline in urban centres but remains dominant in the Northern belt.',
+  q3:'<strong>YouTube overtook Print for the first time in Wave 10, reaching 24% of adults weekly.</strong> VOD / OTT growth accelerating — up +6pp over 6 months. FMCG brands should review digital allocation in media plans.',
+};
+
+const REGION_LABELS = {national:'Ghana National · Adults 15+',accra:'Greater Accra · Adults 15+',ashanti:'Ashanti Region · Adults 15+',northern:'Northern Region · Adults 15+'};
+
+let currentRegion = 'national';
+let charts = {};
+
+// ══ CHART.JS DEFAULTS ════════════════════════════════════
+Chart.defaults.color = '#64748B';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+
+const chartArea = {fill:{color:'transparent'},roundedCorners:true};
+const gridOpts = function getGridOpts(){return {color:getComputedStyle(document.documentElement).getPropertyValue('--chart-grid').trim()||'rgba(255,255,255,.06)'};}
+const tickOpts = function getTickOpts(){return {color:getComputedStyle(document.documentElement).getPropertyValue('--chart-tick').trim()||'#64748B',font:{size:10}};}
+
+function mkTooltip(labelFn) {
+  return {
+    backgroundColor:getComputedStyle(document.documentElement).getPropertyValue('--tt-bg').trim()||'#111f38',titleColor:'#fff',bodyColor:'#94A3B8',
+    borderColor:'rgba(255,255,255,.1)',borderWidth:1,
+    callbacks:{label:labelFn||undefined}
+  };
+}
+
+// ══ RENDER HELPERS ════════════════════════════════════════
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+function renderReachList(region){
+  const rows=REACH_DATA[region].reach;
+  document.getElementById('reach-list').innerHTML=rows.map(r=>`
+    <div class="rrow">
+      <div class="rlbl">${r.ch}</div>
+      <div class="rtrack"><div class="rfill" style="width:${r.pct}%;background:${r.color}"></div></div>
+      <div class="rpct">${r.pct}%</div>
+      <div class="rdelta ${r.d4>=0?'pos':'neg'}">${r.d4>=0?'+':''}${r.d4.toFixed(1)}</div>
+    </div>`).join('');
+}
+
+function renderReachChart(region){
+  destroyChart('reachChart');
+  const rows=REACH_DATA[region].reach;
+  const ctx=document.getElementById('reachChart').getContext('2d');
+  charts.reachChart=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:rows.map(r=>r.ch),
+      datasets:[{data:rows.map(r=>r.pct),backgroundColor:rows.map(r=>r.color+'BB'),borderColor:rows.map(r=>r.color),borderWidth:1,borderRadius:4}]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:mkTooltip(c=>` ${c.parsed.x}% weekly reach`)},
+      scales:{x:{max:100,grid:gridOpts(),ticks:{...tickOpts(),callback:v=>v+'%'}},y:{grid:{display:false},ticks:tickOpts()}}}
+  });
+}
+
+function renderKPIs(region){
+  const k=REACH_DATA[region].kpis,d=REACH_DATA[region].deltas;
+  const fmt=(v)=>`${v>=0?'↑ +':'↓ '}${Math.abs(v).toFixed(1)}pp vs Q4`;
+  document.getElementById('kpi-tv').textContent=k.tv+'%';
+  document.getElementById('kpi-radio').textContent=k.radio+'%';
+  document.getElementById('kpi-dig').textContent=k.digital+'%';
+  document.getElementById('kpi-cross').textContent=k.cross+'%';
+  const setDelta=(id,v)=>{const el=document.getElementById(id);el.innerHTML=fmt(v);el.className='kpi-delta '+(v>=0?'up':'down');};
+  setDelta('kpi-tv-d',d.tv);setDelta('kpi-radio-d',d.radio);setDelta('kpi-dig-d',d.digital);setDelta('kpi-cross-d',d.cross);
+}
+
+function renderOverlap(region){
+  const o=REACH_DATA[region].overlap;
+  document.getElementById('overlap-tv-only').textContent=o.tvOnly+'%';
+  document.getElementById('overlap-dig-only').textContent=o.digOnly+'%';
+  document.getElementById('overlap-both').textContent=o.both+'%';
+  document.getElementById('overlap-total').textContent=o.total+'%';
+}
+
+function renderTable(region){
+  document.getElementById('table-region-label').textContent=REGION_LABELS[region];
+  document.getElementById('table-body').innerHTML=REACH_DATA[region].table.map(r=>`
+    <tr>
+      <td class="ch-name">${r.ch}</td>
+      <td style="font-weight:600;color:var(--fg);font-family:var(--mono)">${r.pct}%</td>
+      <td class="${r.d4>=0?'pos':'neg'}" style="font-family:var(--mono)">${r.d4>=0?'+':''}${r.d4.toFixed(1)}pp</td>
+      <td class="${r.d3>=0?'pos':'neg'}" style="font-family:var(--mono)">${r.d3>=0?'+':''}${r.d3.toFixed(1)}pp</td>
+      <td><div class="conf-bar"><div class="ctrack"><div class="cfill" style="width:${r.conf}%"></div></div><span style="font-size:10px;font-family:var(--mono);color:var(--text3)">${r.conf}%</span></div></td>
+      <td style="font-size:18px;color:${r.d4>=0?'#1D9E75':'#E07050'}">${r.d4>=0?'↗':'↘'}</td>
+    </tr>`).join('');
+}
+
+function renderSegProfile(key){
+  const s=SEGMENTS[key];
+  document.getElementById('seg-profile').innerHTML=`
+    <div style="font-size:12px;font-weight:600;color:var(--fg);margin-bottom:8px">${s.label} — ${s.pop} adults</div>
+    <div class="mini-stats">
+      <div class="mini-stat"><div class="mini-val">${s.tv}%</div><div class="mini-lbl">TV reach</div></div>
+      <div class="mini-stat"><div class="mini-val">${s.radio}%</div><div class="mini-lbl">Radio reach</div></div>
+      <div class="mini-stat"><div class="mini-val">${s.digital}%</div><div class="mini-lbl">Digital reach</div></div>
+    </div>
+    <div class="mini-stats">
+      <div class="mini-stat"><div class="mini-val">${s.fb}%</div><div class="mini-lbl">Facebook</div></div>
+      <div class="mini-stat"><div class="mini-val">${s.yt}%</div><div class="mini-lbl">YouTube</div></div>
+      <div class="mini-stat"><div class="mini-val">${s.pi}%</div><div class="mini-lbl">Purchase intent</div></div>
+    </div>
+    <span class="flag">✦ AI flag: ${s.note}</span>`;
+}
+
+function renderSegTable(){
+  document.getElementById('seg-table-body').innerHTML=Object.values(SEGMENTS).map(s=>`
+    <tr>
+      <td class="ch-name">${s.label}</td>
+      <td style="font-family:var(--mono)">${s.pop}</td>
+      <td style="font-family:var(--mono)">${s.tv}%</td>
+      <td style="font-family:var(--mono)">${s.radio}%</td>
+      <td style="font-family:var(--mono);color:var(--teal-mid)">${s.digital}%</td>
+      <td style="font-family:var(--mono)">${s.fb}%</td>
+      <td style="font-family:var(--mono)">${s.yt}%</td>
+      <td style="font-family:var(--mono)">${s.lsm===100?'100%':s.lsm+'%'}</td>
+      <td><div class="conf-bar"><div class="ctrack"><div class="cfill" style="width:${s.pi}%;background:var(--purple)"></div></div><span style="font-family:var(--mono);font-size:10px;color:var(--text3)">${s.pi}%</span></div></td>
+    </tr>`).join('');
+}
+
+function renderSegPie(){
+  destroyChart('segPieChart');
+  const ctx=document.getElementById('segPieChart').getContext('2d');
+  const segs=Object.values(SEGMENTS);
+  charts.segPieChart=new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels:segs.map(s=>s.label),
+      datasets:[{data:segs.map(s=>parseFloat(s.pop)),backgroundColor:['#378ADD','#1D9E75','#7F77DD','#EF9F27','#D85A30','#888780','#534AB7'],borderColor:'#111f38',borderWidth:2}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:10,boxWidth:10}},tooltip:mkTooltip(c=>` ${c.label}: ${c.raw}M adults`)}}
+  });
+}
+
+function renderProductCharts(){
+  destroyChart('productChart');destroyChart('productTrendChart');
+  const cats=['Mobile banking','Telecoms','FMCG care','Beverages','Health ins.','E-commerce','Trad. banking'];
+  const ctx1=document.getElementById('productChart').getContext('2d');
+  charts.productChart=new Chart(ctx1,{type:'bar',
+    data:{labels:cats,datasets:[{data:[44,78,91,68,31,22,56],backgroundColor:'#1D9E75BB',borderColor:'#1D9E75',borderWidth:1,borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:mkTooltip(c=>` ${c.parsed.y}% weekly usage`)},
+      scales:{y:{grid:gridOpts,ticks:{...tickOpts,callback:v=>v+'%'},max:100},x:{grid:{display:false},ticks:tickOpts}}}
+  });
+  const ctx2=document.getElementById('productTrendChart').getContext('2d');
+  charts.productTrendChart=new Chart(ctx2,{type:'bar',
+    data:{labels:cats,datasets:[{data:[+11,+4,+2,+3,+7,+9,-2],backgroundColor:d=>d.raw>=0?'#1D9E75BB':'#D85A30BB',borderColor:d=>d.raw>=0?'#1D9E75':'#D85A30',borderWidth:1,borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:mkTooltip(c=>`${c.parsed.y>=0?'+':''}${c.parsed.y}pp YoY`)},
+      scales:{y:{grid:gridOpts,ticks:{...tickOpts,callback:v=>(v>=0?'+':'')+v+'pp'}},x:{grid:{display:false},ticks:tickOpts}}}
+  });
+}
+
+function renderCrossMedia(){
+  destroyChart('reachBuildChart');destroyChart('overlapChart');
+  const ctx1=document.getElementById('reachBuildChart').getContext('2d');
+  charts.reachBuildChart=new Chart(ctx1,{type:'line',
+    data:{labels:['TV only','+ Radio','+ Facebook','+ YouTube','+ WhatsApp'],
+      datasets:[{label:'Unduplicated reach',data:[68,82,89,94,98],borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.08)',fill:true,tension:.3,borderWidth:2,pointBackgroundColor:'#1D9E75',pointRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:mkTooltip(c=>` ${c.parsed.y}% unduplicated reach`)},
+      scales:{y:{min:60,max:100,grid:gridOpts,ticks:{...tickOpts,callback:v=>v+'%'}},x:{grid:{display:false},ticks:tickOpts}}}
+  });
+  const channels=['TV','Radio','Facebook','YouTube','WhatsApp'];
+  const matrix=[[100,35,28,22,18],[35,100,24,18,14],[28,24,100,31,42],[22,18,31,100,26],[18,14,42,26,100]];
+  const colors=[];const vals=[];
+  channels.forEach((_,i)=>channels.forEach((_,j)=>{
+    vals.push({x:i,y:j,v:matrix[i][j]});
+    const v=matrix[i][j];const a=i===j?1:v/100;
+    colors.push(`rgba(29,158,117,${a.toFixed(2)})`);
+  }));
+  const ctx2=document.getElementById('overlapChart').getContext('2d');
+  charts.overlapChart=new Chart(ctx2,{type:'bubble',
+    data:{datasets:[{data:vals.map(d=>({x:d.x,y:d.y,r:d.v/100*18+2})),backgroundColor:vals.map((d,i)=>{const v=d.v;return `rgba(29,158,117,${(v/100*.7+.1).toFixed(2)})`}),borderColor:'rgba(29,158,117,.4)',borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:mkTooltip(c=>{const v=vals[c.dataIndex];return ` ${channels[v.x]} ∩ ${channels[v.y]}: ${v.v}% overlap`;})},
+      scales:{x:{min:-.5,max:4.5,grid:{display:false},ticks:{...tickOpts,callback:v=>channels[v]||''}},y:{min:-.5,max:4.5,grid:gridOpts,ticks:{...tickOpts,callback:v=>channels[v]||''}}}}
+  });
+}
+
+function renderBrandLift(){
+  destroyChart('liftChart');destroyChart('liftTrendChart');
+  const ctx1=document.getElementById('liftChart').getContext('2d');
+  charts.liftChart=new Chart(ctx1,{type:'bar',
+    data:{labels:['Awareness','Recall','Consideration','Preference','Intent'],
+      datasets:[
+        {label:'TV only',data:[12,18,8,5,4],backgroundColor:'#378ADDBB',borderColor:'#378ADD',borderWidth:1,borderRadius:4},
+        {label:'Cross-media',data:[22,31,19,14,11],backgroundColor:'#1D9E75BB',borderColor:'#1D9E75',borderWidth:1,borderRadius:4}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},tooltip:mkTooltip(c=>` +${c.parsed.y}pp uplift vs control`)},
+      scales:{y:{grid:gridOpts,ticks:{...tickOpts,callback:v=>'+'+v+'pp'},beginAtZero:true},x:{grid:{display:false},ticks:tickOpts}}}
+  });
+  const waves=['W9','W10','W11','W12'];
+  const ctx2=document.getElementById('liftTrendChart').getContext('2d');
+  charts.liftTrendChart=new Chart(ctx2,{type:'line',
+    data:{labels:waves,datasets:[
+      {label:'Brand A',data:[41,44,47,51],borderColor:'#1D9E75',backgroundColor:'transparent',borderWidth:2,tension:.3,pointRadius:4,pointBackgroundColor:'#1D9E75'},
+      {label:'Brand B',data:[38,39,41,43],borderColor:'#378ADD',backgroundColor:'transparent',borderWidth:2,tension:.3,pointRadius:4,pointBackgroundColor:'#378ADD'},
+      {label:'Brand C',data:[29,31,30,34],borderColor:'#7F77DD',backgroundColor:'transparent',borderWidth:2,tension:.3,pointRadius:4,pointBackgroundColor:'#7F77DD'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},tooltip:mkTooltip(c=>` ${c.parsed.y}% awareness`)},
+      scales:{y:{min:25,max:60,grid:gridOpts,ticks:{...tickOpts,callback:v=>v+'%'}},x:{grid:{display:false},ticks:tickOpts}}}
+  });
+  document.getElementById('brand-grid').innerHTML=[
+    {name:'Brand A',cat:'Beverages',awareness:51,recall:38,intent:22,sov:'28%',trend:'↑'},
+    {name:'Brand B',cat:'Telecoms', awareness:43,recall:31,intent:18,sov:'18%',trend:'↑'},
+    {name:'Brand C',cat:'Banking',  awareness:34,recall:24,intent:14,sov:'12%',trend:'→'},
+  ].map(b=>`
+    <div class="brand-card">
+      <div class="brand-name">${b.name} <span class="badge b-teal" style="font-size:9px">${b.cat}</span></div>
+      <div class="brand-row"><span class="brand-lbl">Awareness</span><span style="color:var(--fg);font-family:var(--mono)">${b.awareness}%</span></div>
+      <div class="brand-row"><span class="brand-lbl">Ad recall</span><span style="color:var(--fg);font-family:var(--mono)">${b.recall}%</span></div>
+      <div class="brand-row"><span class="brand-lbl">Purchase intent</span><span style="color:var(--fg);font-family:var(--mono)">${b.intent}%</span></div>
+      <div class="brand-row"><span class="brand-lbl">SOV</span><span style="color:#EF9F27;font-family:var(--mono)">${b.sov}</span></div>
+      <div class="brand-row"><span class="brand-lbl">Trend</span><span style="color:${b.trend==='↑'?'var(--teal-mid)':'var(--text3)'};">${b.trend}</span></div>
+    </div>`).join('');
+}
+
+function renderSOV(){
+  destroyChart('sovChart');destroyChart('sovSomChart');
+  const ctx1=document.getElementById('sovChart').getContext('2d');
+  charts.sovChart=new Chart(ctx1,{type:'doughnut',
+    data:{labels:['TV','Radio','Digital','Print','OOH'],
+      datasets:[{data:[58,16,24,5,7],backgroundColor:['#378ADD','#1D9E75','#7F77DD','#888780','#EF9F27'],borderColor:'#111f38',borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},tooltip:mkTooltip(c=>` ${c.label}: ${c.raw}% of SOV`)}}
+  });
+  const ctx2=document.getElementById('sovSomChart').getContext('2d');
+  charts.sovSomChart=new Chart(ctx2,{type:'scatter',
+    data:{datasets:[
+      {label:'MTN',data:[{x:38,y:42}],backgroundColor:'#EF9F27',pointRadius:10,pointHoverRadius:12},
+      {label:'Vodafone',data:[{x:28,y:26}],backgroundColor:'#D85A30',pointRadius:10,pointHoverRadius:12},
+      {label:'AirtelTigo',data:[{x:22,y:21}],backgroundColor:'#7F77DD',pointRadius:10,pointHoverRadius:12},
+      {label:'Glo',data:[{x:12,y:11}],backgroundColor:'#1D9E75',pointRadius:10,pointHoverRadius:12},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},tooltip:{backgroundColor:'#111f38',titleColor:'#fff',bodyColor:'#94A3B8',borderColor:'rgba(255,255,255,.1)',borderWidth:1}},
+      scales:{x:{title:{display:true,text:'Share of Voice %',color:'#64748B',font:{size:10}},min:0,max:50,grid:gridOpts,ticks:tickOpts},y:{title:{display:true,text:'Share of Market %',color:'#64748B',font:{size:10}},min:0,max:50,grid:gridOpts,ticks:tickOpts}}}
+  });
+  const brands=[
+    {name:'MTN',tv:45,radio:20,digital:28,print:4,ooh:3},
+    {name:'Vodafone',tv:60,radio:14,digital:20,print:3,ooh:3},
+    {name:'AirtelTigo',tv:68,radio:12,digital:15,print:3,ooh:2},
+    {name:'Glo',tv:55,radio:18,digital:22,print:3,ooh:2},
+  ];
+  const colors=['#EF9F27','#D85A30','#7F77DD','#1D9E75'];
+  document.getElementById('sov-list').innerHTML=brands.map((b,i)=>`
+    <div class="sov-row">
+      <div class="sov-lbl">${b.name}</div>
+      <div class="sov-track">
+        <div class="sov-seg" style="width:${b.tv}%;background:${colors[i]}CC">${b.tv}%</div>
+        <div class="sov-seg" style="width:${b.radio}%;background:${colors[i]}88"></div>
+        <div class="sov-seg" style="width:${b.digital}%;background:${colors[i]}55"></div>
+        <div class="sov-seg" style="width:${b.print+b.ooh}%;background:${colors[i]}33"></div>
+      </div>
+      <div class="sov-total">${b.tv+b.radio+b.digital+b.print+b.ooh}%</div>
+    </div>`).join('');
+}
+
+function renderAPIUsage(){
+  destroyChart('apiUsageChart');
+  const ctx=document.getElementById('apiUsageChart').getContext('2d');
+  const days=Array.from({length:30},(_,i)=>{const d=new Date();d.setDate(d.getDate()-29+i);return d.toLocaleDateString('en',{month:'short',day:'numeric'});});
+  const makeData=()=>Array.from({length:30},()=>Math.floor(800+Math.random()*600));
+  charts.apiUsageChart=new Chart(ctx,{type:'line',
+    data:{labels:days,datasets:[
+      {label:'/reach',data:makeData(),borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.06)',fill:true,tension:.3,borderWidth:1.5,pointRadius:0},
+      {label:'/segments',data:makeData().map(v=>Math.floor(v*0.6)),borderColor:'#378ADD',backgroundColor:'transparent',fill:false,tension:.3,borderWidth:1.5,pointRadius:0},
+      {label:'/tracker',data:makeData().map(v=>Math.floor(v*0.4)),borderColor:'#7F77DD',backgroundColor:'transparent',fill:false,tension:.3,borderWidth:1.5,pointRadius:0},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},tooltip:{mode:'index',intersect:false,...mkTooltip()}},
+      scales:{y:{grid:gridOpts,ticks:getTickOpts(),beginAtZero:true},x:{grid:{display:false},ticks:{...tickOpts,maxTicksLimit:8}}}}
+  });
+}
+
+function renderFusion(){
+  destroyChart('confChart');
+  const ctx=document.getElementById('confChart').getContext('2d');
+  charts.confChart=new Chart(ctx,{type:'line',
+    data:{labels:['W7','W8','W9','W10','W11','W12'],
+      datasets:[{label:'Confidence',data:[87.2,94.0,89.3,90.8,92.1,94.2],borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.1)',fill:true,tension:.3,borderWidth:2,pointBackgroundColor:'#1D9E75',pointRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:mkTooltip(c=>` ${c.parsed.y.toFixed(1)}% confidence`)},
+      scales:{y:{min:80,max:100,grid:gridOpts,ticks:{...tickOpts,callback:v=>v+'%'}},x:{grid:{display:false},ticks:tickOpts}}}
+  });
+  document.getElementById('pipeline-timeline').innerHTML=[
+    {time:'Day 0',  dot:'#1D9E75', title:'Fieldwork complete',    desc:'8,400 CAPI interviews + Wave 12 daily tracker data ingested to data lake',ok:true},
+    {time:'Day 1',  dot:'#1D9E75', title:'QC & validation',       desc:'GPS checks, back-check calls (10% sample), outlier detection — 99.2% pass rate',ok:true},
+    {time:'Day 2',  dot:'#1D9E75', title:'Probabilistic matching', desc:'AI fusion engine links respondents across 4 streams — 94.2% confidence achieved',ok:true},
+    {time:'Day 3',  dot:'#1D9E75', title:'Calibration weighting',  desc:'Post-stratified to GSS margins at region × age × gender × LSM level',ok:true},
+    {time:'Day 4',  dot:'#EF9F27', title:'Fusion model update',    desc:'Delayed 6 days — CAPI fieldwork extended in Volta region. SLA breached.',ok:false},
+    {time:'Day 5',  dot:'#1D9E75', title:'Dashboard published',    desc:'GAMPS Intelligence platform updated. API refreshed. Subscriber notifications sent.',ok:true},
+  ].map(e=>`
+    <div class="tl-row">
+      <div class="tl-time">${e.time}</div>
+      <div style="display:flex;gap:10px;align-items:flex-start;position:relative">
+        <div class="tl-dot" style="background:${e.dot};margin-top:4px;z-index:1"></div>
+        <div class="tl-body">
+          <div class="tl-title">${e.title} ${e.ok?'<span class="badge b-teal" style="font-size:9px">✓</span>':'<span class="badge b-amber" style="font-size:9px">!</span>'}</div>
+          <div class="tl-desc">${e.desc}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ══ INTERACTIONS ══════════════════════════════════════════
+
+function setNav(navItem){
+  const screen=navItem.dataset.screen;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  navItem.classList.add('active');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('screen-'+screen);
+  if(el) el.classList.add('active');
+
+  // Update topbar
+  const titles={
+    'media-reach':'Media reach dashboard',
+    'audience':'Audience segments',
+    'products':'Product usage',
+    'cross-media':'Cross-media planner',
+    'brand-lift':'Brand lift tracker',
+    'sov':'SOV validation',
+    'api-exports':'API & exports',
+    'fusion':'Fusion pipeline'
+  };
+  document.getElementById('topbar-title').textContent=titles[screen]||screen;
+
+  // Lazy-render charts only when screen is first opened
+  if(screen==='audience'){renderSegPie();renderSegTable();}
+  else if(screen==='products'){renderProductCharts();}
+  else if(screen==='cross-media'){renderCrossMedia();}
+  else if(screen==='brand-lift'){renderBrandLift();}
+  else if(screen==='sov'){renderSOV();}
+  else if(screen==='api-exports'){renderAPIUsage();}
+  else if(screen==='fusion'){renderFusion();}
+}
+
+function setRegion(pill,region){
+  document.querySelectorAll('#region-pills .pill').forEach(p=>p.classList.remove('active'));
+  pill.classList.add('active');
+  currentRegion=region;
+  renderKPIs(region);renderReachList(region);renderReachChart(region);renderOverlap(region);renderTable(region);
+}
+
+function updateWave(w){
+  document.getElementById('ai-text').innerHTML=AI_TEXTS[w]||AI_TEXTS.q1;
+}
+
+function filterChanged(){
+  // Simulate data update with slight variation
+  const r=currentRegion;
+  renderKPIs(r);renderReachList(r);renderReachChart(r);renderTable(r);
+}
+
+// ══ INIT ══════════════════════════════════════════════════
+
+document.querySelectorAll('.nav-item').forEach(n=>{
+  n.addEventListener('click',()=>setNav(n));
+});
+document.querySelectorAll('#region-pills .pill').forEach(p=>{
+  p.addEventListener('click',()=>setRegion(p,p.dataset.region));
+});
+document.querySelectorAll('#seg-tags .seg-tag').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('#seg-tags .seg-tag').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    renderSegProfile(t.dataset.seg);
+  });
+});
+
+// Initial render
+renderKPIs('national');
+renderReachList('national');
+renderReachChart('national');
+renderOverlap('national');
+renderTable('national');
+renderSegProfile('youth');
+
+// ══ THEME TOGGLE ══════════════════════════════════════════
+let isDark = true;
+ 
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('theme-icon').textContent = isDark ? '\u2600' : '\u263E';
+  const activeScreen = document.querySelector('.screen.active');
+  if (!activeScreen) return;
+  const sid = activeScreen.id.replace('screen-', '');
+  if      (sid === 'media-reach')  { renderReachChart(currentRegion); }
+  else if (sid === 'audience')     { renderSegPie(); }
+  else if (sid === 'products')     { renderProductCharts(); }
+  else if (sid === 'cross-media')  { renderCrossMedia(); }
+  else if (sid === 'brand-lift')   { renderBrandLift(); }
+  else if (sid === 'sov')          { renderSOV(); }
+  else if (sid === 'api-exports')  { renderAPIUsage(); }
+  else if (sid === 'fusion')       { renderFusion(); }
+}
+</script>
+</body>
+</html>
